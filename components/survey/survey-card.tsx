@@ -210,6 +210,8 @@ interface SurveyCardProps {
   phoneDisplay?: string
   phoneHref?: string
   serviceAreas?: ServiceArea[]
+  // "ST:County Name" entries (ALLOWED_COUNTIES). Empty → no county gate.
+  allowedCounties?: string[]
   disqualifiedPropertyTypes?: string[]
   // Additive seed props for the advertorial sticky-bar -> popup flow.
   // When an address is captured in the sticky bar, we open the modal pre-seeded
@@ -219,7 +221,7 @@ interface SurveyCardProps {
   initialStep?: number
 }
 
-function CurrentSurveyCard({ onAddressReady, phoneDisplay = "(800) 000-0000", phoneHref = "8000000000", serviceAreas = [], disqualifiedPropertyTypes = ["mobile-home", "land", "other"], initialAddress, initialStep }: SurveyCardProps) {
+function CurrentSurveyCard({ onAddressReady, phoneDisplay = "(800) 000-0000", phoneHref = "8000000000", serviceAreas = [], allowedCounties = [], disqualifiedPropertyTypes = ["mobile-home", "land", "other"], initialAddress, initialStep }: SurveyCardProps) {
   const [step, setStep] = useState(initialStep && initialStep >= 2 && initialStep <= 7 ? initialStep : 1)
   const [surveyData, setSurveyData] = useState<SurveyData>({
     address: initialAddress ?? "",
@@ -564,6 +566,7 @@ function CurrentSurveyCard({ onAddressReady, phoneDisplay = "(800) 000-0000", ph
               onSelect={handleAddressSelect}
               onOutOfArea={(addr) => { setSurveyData({ ...surveyData, address: addr }); setAddressVerified(true); setAddressOutOfArea(true) }}
               serviceAreas={serviceAreas}
+              allowedCounties={allowedCounties}
               placeholder="Start typing your address..."
             />
 

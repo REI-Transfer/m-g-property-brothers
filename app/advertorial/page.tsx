@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { AdvertorialPage } from "@/components/advertorial/advertorial-page"
 import type { ServiceArea } from "@/components/survey/address-autocomplete"
 import config from "@/lib/config"
+import { parseAllowedCounties } from "@/lib/county-gate"
 
 const market = config.marketName || "Your Area"
 
@@ -16,6 +17,7 @@ export default function AdvertorialRoute() {
   try {
     serviceAreas = JSON.parse(config.serviceAreas)
   } catch {}
+  const allowedCounties = parseAllowedCounties(config.allowedCounties)
 
   return (
     <main className="relative min-h-screen bg-white">
@@ -28,6 +30,7 @@ export default function AdvertorialRoute() {
         ownerName={config.ownerName}
         headshotUrl={config.headshotUrl}
         serviceAreas={serviceAreas}
+        allowedCounties={allowedCounties}
       />
     </main>
   )

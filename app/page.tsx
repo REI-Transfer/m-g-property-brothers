@@ -4,6 +4,7 @@ import { VSLSection } from "@/components/survey/vsl-section"
 import { Header } from "@/components/layout/header"
 import { Footer } from "@/components/layout/footer"
 import config from "@/lib/config"
+import { parseAllowedCounties } from "@/lib/county-gate"
 
 export default function HomePage() {
   const stats = [
@@ -15,6 +16,7 @@ export default function HomePage() {
   // Parse service areas for client-side validation
   let parsedServiceAreas: Array<{ id: string; centerLat: number; centerLng: number; radiusMiles: number }> = []
   try { parsedServiceAreas = JSON.parse(config.serviceAreas) } catch {}
+  const allowedCounties = parseAllowedCounties(config.allowedCounties)
 
   const disqualifiedPropertyTypes = config.disqualifiedPropertyTypes.split(",").map(s => s.trim()).filter(Boolean)
 
@@ -73,6 +75,7 @@ export default function HomePage() {
               phoneDisplay={config.phoneDisplay}
               phoneHref={config.phoneHref}
               serviceAreas={parsedServiceAreas}
+              allowedCounties={allowedCounties}
               disqualifiedPropertyTypes={disqualifiedPropertyTypes}
             />
           </div>

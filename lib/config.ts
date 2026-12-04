@@ -24,6 +24,9 @@ const config = {
   // Service areas — JSON array of {id, centerLat, centerLng, radiusMiles}. Must be
   // valid circle objects or "[]". NEVER a state-name array like ["Wisconsin"].
   serviceAreas:    process.env.SERVICE_AREAS     ?? "[]",
+  // County allow-list — comma-separated "ST:County Name" (e.g. "TX:Collin County").
+  // Gate = service-area circle OR listed county. Empty (default) → no county gate.
+  allowedCounties: process.env.ALLOWED_COUNTIES  ?? "",
   // Market name for advertorial copy ("Wisconsin"); empty renders "the areas we serve".
   marketName:      process.env.MARKET_NAME       ?? "",
   smsKeyword:      process.env.SMS_KEYWORD       ?? "OFFER",

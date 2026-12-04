@@ -40,6 +40,7 @@ import {
   Eye,
 } from "lucide-react"
 import { AddressAutocomplete, type AddressDetails, type ServiceArea } from "@/components/survey/address-autocomplete"
+import { isInAllowedCounty } from "@/lib/county-gate"
 import { readCapturedTracking } from "@/components/tracking/tracking-capture"
 import { readGfSid } from "@/lib/tracking"
 import { scoreLead } from "@/lib/lead-scoring"
@@ -54,6 +55,8 @@ type Props = {
   accentColor: string
   serviceAreas: ServiceArea[]
   disqualifiedPropertyTypes: string[]
+  // "ST:County Name" entries (ALLOWED_COUNTIES). Gate = circle OR county.
+  allowedCounties?: string[]
   phoneHref?: string
   phoneDisplay?: string
 }
@@ -223,7 +226,7 @@ function StepHeader({ children }: { children: React.ReactNode }) {
   )
 }
 
-export function ZeroDistractionForm({ accentColor, serviceAreas, disqualifiedPropertyTypes }: Props) {
+export function ZeroDistractionForm({ accentColor, serviceAreas, disqualifiedPropertyTypes, allowedCounties = [] }: Props) {
   const [step, setStep] = useState(1)
   const TOTAL_STEPS = 8
   const [outsideAreaError, setOutsideAreaError] = useState(false)
@@ -267,8 +270,9 @@ export function ZeroDistractionForm({ accentColor, serviceAreas, disqualifiedPro
   const isPropertyDisqualified = (typeId: string) => disqualifiedPropertyTypes.includes(typeId)
 
   const isInServiceArea = (details: AddressDetails): boolean => {
-    if (serviceAreas.length === 0) return true
-    if (!details.lat || !details.lng) return true
+    if (allowedCounties.length > 0 && isInAllowedCounty(details.state, details.county, allowedCounties)) return true
+    if (serviceAreas.length === 0) return allowedCounties.length === 0
+    if (!details.lat || !details.lng) return allowedCounties.length === 0
     return serviceAreas.some(area => {
       const dLat = (details.lat! - area.centerLat) * Math.PI / 180
       const dLng = (details.lng! - area.centerLng) * Math.PI / 180
@@ -546,6 +550,7 @@ export function ZeroDistractionForm({ accentColor, serviceAreas, disqualifiedPro
               }}
               onOutOfArea={() => setOutsideAreaError(true)}
               serviceAreas={serviceAreas}
+              allowedCounties={allowedCounties}
               placeholder="Start typing your address..."
             />
             {outsideAreaError && (

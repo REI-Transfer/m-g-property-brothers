@@ -13,6 +13,7 @@
  */
 
 import config from "@/lib/config"
+import { parseAllowedCounties } from "@/lib/county-gate"
 import Image from "next/image"
 import { notFound } from "next/navigation"
 import { ZeroDistractionForm } from "@/components/survey/zero-distraction-form"
@@ -34,6 +35,7 @@ export default function V3Page() {
 
   let parsedServiceAreas: Array<{ id: string; centerLat: number; centerLng: number; radiusMiles: number }> = []
   try { parsedServiceAreas = JSON.parse(config.serviceAreas) } catch {}
+  const allowedCounties = parseAllowedCounties(config.allowedCounties)
 
   const disqualifiedPropertyTypes = config.disqualifiedPropertyTypes
     .split(",").map(s => s.trim()).filter(Boolean)
@@ -74,6 +76,7 @@ export default function V3Page() {
         <ZeroDistractionForm
           accentColor={config.accentColor}
           serviceAreas={parsedServiceAreas}
+          allowedCounties={allowedCounties}
           disqualifiedPropertyTypes={disqualifiedPropertyTypes}
           phoneHref={config.phoneHref}
           phoneDisplay={config.phoneDisplay}
